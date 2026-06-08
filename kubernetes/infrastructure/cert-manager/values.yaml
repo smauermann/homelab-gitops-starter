@@ -1,0 +1,4 @@
+# Install and keep the CRDs (so uninstalling the chart never nukes your certs).
+crds:
+  enabled: true
+  keep: true

@@ -1,0 +1,53 @@
+# Cilium Helm values tuned for Talos Linux.
+#
+# These settings are the ones Talos requires — they are not optional tweaks:
+#   - Talos mounts cgroups itself, so Cilium must NOT auto-mount them.
+#   - Talos is immutable/minimal, so Cilium needs an explicit capability set.
+#   - kube-proxy is disabled in the Talos config, so Cilium replaces it and
+#     talks to the API via KubePrism on localhost:7445 (stable, always-up).
+#
+# Verified against the official Talos "Deploying Cilium" guide.
+ipam:
+  mode: kubernetes
+
+# Cilium replaces kube-proxy (Talos config sets cluster.proxy.disabled: true).
+kubeProxyReplacement: true
+
+# KubePrism endpoint — lets Cilium reach the API server before Service
+# routing exists, avoiding the classic CNI bootstrap chicken-and-egg.
+k8sServiceHost: localhost
+k8sServicePort: 7445
+
+# Talos manages cgroups; do not let Cilium mount them.
+cgroup:
+  autoMount:
+    enabled: false
+  hostRoot: /sys/fs/cgroup
+
+# Hand out LoadBalancer IPs from a local pool and announce them on the LAN over
+# L2 (ARP) — so Services of type LoadBalancer (e.g. the Envoy Gateway) actually
+# get a reachable IP without MetalLB or a cloud provider. Pool is in network.yaml.
+l2announcements:
+  enabled: true
+externalIPs:
+  enabled: true
+
+# Minimal capability set required on Talos' locked-down nodes.
+securityContext:
+  capabilities:
+    ciliumAgent:
+      - CHOWN
+      - KILL
+      - NET_ADMIN
+      - NET_RAW
+      - IPC_LOCK
+      - SYS_ADMIN
+      - SYS_RESOURCE
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    cleanCiliumState:
+      - NET_ADMIN
+      - SYS_ADMIN
+      - SYS_RESOURCE

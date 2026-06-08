@@ -1,0 +1,4 @@
+# Minimal, sane defaults for a homelab. One replica is plenty; bump for HA.
+deployment:
+  envoyGateway:
+    replicas: 1

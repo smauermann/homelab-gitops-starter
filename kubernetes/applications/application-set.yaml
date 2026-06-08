@@ -1,0 +1,34 @@
+# Auto-creates one Application per subfolder of kubernetes/applications/.
+# Add a workload folder, commit, push — it gets deployed. No Application file.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: applications
+  namespace: argocd
+spec:
+  generators:
+    - git:
+        repoURL: https://github.com/<YOUR_GH_USER>/<YOUR_REPO>   # <-- CHANGE ME
+        revision: main
+        directories:
+          - path: kubernetes/applications/*
+  template:
+    metadata:
+      name: "{{ path.basename }}"
+    spec:
+      project: applications
+      source:
+        repoURL: https://github.com/<YOUR_GH_USER>/<YOUR_REPO>   # <-- CHANGE ME
+        targetRevision: main
+        path: "{{ path }}"
+      destination:
+        name: in-cluster
+        namespace: argocd
+      syncPolicy:
+        automated:
+          selfHeal: false
+          prune: true
+        syncOptions:
+          - ServerSideApply=true
+          - ApplyOutOfSyncOnly=true
+          - CreateNamespace=true

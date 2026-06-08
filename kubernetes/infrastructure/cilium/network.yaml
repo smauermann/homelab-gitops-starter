@@ -1,0 +1,25 @@
+# LoadBalancer IP pool + L2 announcement policy.
+#
+# Cilium hands LoadBalancer Services an IP from this pool and answers ARP for it
+# on your LAN, so the Envoy Gateway gets a real, reachable address.
+#
+# CHANGE the range to a slice of YOUR LAN subnet that is OUTSIDE your DHCP range
+# (so nothing else hands out those IPs). Example assumes a 192.168.1.0/24 LAN.
+---
+apiVersion: cilium.io/v2
+kind: CiliumLoadBalancerIPPool
+metadata:
+  name: pool
+spec:
+  blocks:
+    - start: "192.168.1.200"   # <-- CHANGE ME
+      stop: "192.168.1.250"    # <-- CHANGE ME
+---
+apiVersion: cilium.io/v2alpha1
+kind: CiliumL2AnnouncementPolicy
+metadata:
+  name: l2-announcement-policy
+  namespace: kube-system
+spec:
+  externalIPs: true
+  loadBalancerIPs: true

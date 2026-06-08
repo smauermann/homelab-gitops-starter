@@ -1,0 +1,43 @@
+# Example Talos control-plane PATCH.
+#
+# This is NOT a full machine config — `talosctl gen config` generates that.
+# This shows the common patches you apply on top. Merge the bits you need
+# into your generated controlplane.yaml (or pass via --config-patch).
+#
+# Replace every <PLACEHOLDER>.
+machine:
+  install:
+    # Pin the installer image to the Talos version you booted.
+    image: ghcr.io/siderolabs/installer:v1.9.0
+    # Pick the disk explicitly so installs are deterministic.
+    diskSelector:
+      size: ">= 100GB"
+    wipe: false
+  network:
+    hostname: <CP_HOSTNAME>          # e.g. cp-1
+    interfaces:
+      - interface: eth0
+        dhcp: false
+        addresses:
+          - <CP_IP>/24                # e.g. 192.168.1.10/24
+        routes:
+          - network: 0.0.0.0/0
+            gateway: <GATEWAY_IP>     # e.g. 192.168.1.1
+  # Allow scheduling workloads on control plane (single/few-node homelab).
+  # Remove this if you have dedicated workers.
+cluster:
+  allowSchedulingOnControlPlanes: true
+  network:
+    # Cilium is this kit's default CNI, so disable Talos' built-in one.
+    cni:
+      name: none
+    podSubnets:
+      - 10.244.0.0/16
+    serviceSubnets:
+      - 10.96.0.0/12
+  # Disable kube-proxy — Cilium replaces it (kubeProxyReplacement=true).
+  # Talos' KubePrism (localhost:7445) gives Cilium a stable API endpoint
+  # so it can come up before any Service routing exists.
+  # See kubernetes/infrastructure/cilium/values.yaml.
+  proxy:
+    disabled: true

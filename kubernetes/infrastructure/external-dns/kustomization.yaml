@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: external-dns
+
+# Watches Gateways/HTTPRoutes and creates the matching DNS records in Cloudflare,
+# so you never hand-edit DNS. Needs a `cloudflare-api-token` Secret (see docs/SETUP.md);
+# until that exists it just retries — nothing else breaks.
+resources:
+  - namespace.yaml
+
+helmCharts:
+  - name: external-dns
+    repo: https://kubernetes-sigs.github.io/external-dns
+    version: 1.21.1
+    releaseName: external-dns
+    namespace: external-dns
+    includeCRDs: true
+    valuesFile: values.yaml

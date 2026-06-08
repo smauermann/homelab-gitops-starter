@@ -1,0 +1,8 @@
+# Never commit Talos secrets or kubeconfigs in plaintext.
+talos/_generated/
+talosconfig
+kubeconfig
+*.secret.yaml
+
+# Helm charts pulled by `kustomize --enable-helm` at render time.
+charts/

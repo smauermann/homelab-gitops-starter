@@ -1,0 +1,54 @@
+# Three issuers, smallest blast radius first:
+#
+#  1. selfsigned          — works on ANY cluster, no domain/Cloudflare needed. The Envoy
+#                           Gateway uses this by default so you get TLS immediately
+#                           (browsers will warn — fine for a private homelab).
+#  2. letsencrypt-staging — real ACME, untrusted certs, NO rate limits. Switch your
+#                           Certificate here first to prove issuance works.
+#  3. letsencrypt-prod    — trusted certs once staging works.
+#
+# Both Let's Encrypt issuers solve via **Cloudflare DNS-01**: cert-manager creates a
+# temporary TXT record to prove domain ownership. This needs NO inbound connectivity
+# (great for homelabs behind NAT) and supports wildcard certs (*.yourdomain). It reads
+# the cloudflare-api-token Secret in THIS namespace — see docs/SETUP.md.
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: selfsigned
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-staging
+spec:
+  acme:
+    server: https://acme-staging-v02.api.letsencrypt.org/directory
+    email: you@example.com          # <-- CHANGE ME
+    privateKeySecretRef:
+      name: letsencrypt-staging-account
+    solvers:
+      - dns01:
+          cloudflare:
+            apiTokenSecretRef:
+              name: cloudflare-api-token
+              key: token
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-prod
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: you@example.com          # <-- CHANGE ME
+    privateKeySecretRef:
+      name: letsencrypt-prod-account
+    solvers:
+      - dns01:
+          cloudflare:
+            apiTokenSecretRef:
+              name: cloudflare-api-token
+              key: token

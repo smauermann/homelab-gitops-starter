@@ -1,0 +1,17 @@
+# Single-tenant homelab: no source-repo or destination allow-listing — it's
+# maintenance overhead without much payoff. (clusterResourceWhitelist stays open;
+# omitting it would *deny* cluster-scoped resources like CRDs and Namespaces.)
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: infrastructure
+  namespace: argocd
+spec:
+  sourceRepos:
+    - "*"
+  destinations:
+    - namespace: "*"
+      server: "*"
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"

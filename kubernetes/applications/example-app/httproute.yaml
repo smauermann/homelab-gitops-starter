@@ -1,0 +1,25 @@
+# Exposes example-app through the shared Envoy Gateway. This is how every app
+# gets a hostname: attach an HTTPRoute to the Gateway and point it at your Service.
+#
+# The Gateway lives in another namespace — allowed because the Gateway sets
+# allowedRoutes.from: All. external-dns will create the DNS record for this hostname
+# in Cloudflare automatically, pointing at the Gateway's LoadBalancer IP.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: example-app
+spec:
+  parentRefs:
+    - name: main
+      namespace: envoy-gateway-system
+      sectionName: https
+  hostnames:
+    - app.<YOUR_DOMAIN>            # <-- CHANGE ME (covered by the *.<YOUR_DOMAIN> cert)
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: example-app
+          port: 80

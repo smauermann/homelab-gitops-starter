@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# LoadBalancer IP pool + L2 announcement policy (gives Services an external IP).
+resources:
+  - network.yaml
+
+# Cilium, inflated from its Helm chart by Kustomize. ArgoCD renders this with
+# `--enable-helm` (set in argocd-cm — see docs/SETUP.md). The same `kubectl
+# kustomize --enable-helm` command bootstraps it before ArgoCD exists.
+helmCharts:
+  - name: cilium
+    repo: oci://quay.io/cilium/charts
+    version: 1.19.4
+    releaseName: cilium
+    namespace: kube-system
+    includeCRDs: true
+    valuesFile: values.yaml

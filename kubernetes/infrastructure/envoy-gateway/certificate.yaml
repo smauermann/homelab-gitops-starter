@@ -1,0 +1,20 @@
+# TLS cert for the Gateway's HTTPS listener.
+#
+# Defaults to the `selfsigned` ClusterIssuer so HTTPS works on ANY cluster out of
+# the box (browsers will warn — expected for a private homelab). For real, trusted
+# certs: once your domain + Cloudflare token are set (docs/SETUP.md), switch issuerRef
+# to `letsencrypt-staging`, confirm issuance, then `letsencrypt-prod`. Those solve via
+# Cloudflare DNS-01, so this wildcard works with no inbound connectivity.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: wildcard
+spec:
+  secretName: wildcard-tls          # consumed by gateway.yaml's HTTPS listener
+  issuerRef:
+    name: selfsigned                # <-- switch to letsencrypt-staging / -prod for real certs
+    kind: ClusterIssuer
+  commonName: <YOUR_DOMAIN>          # <-- CHANGE ME
+  dnsNames:                         # <-- CHANGE ME
+    - <YOUR_DOMAIN>
+    - "*.<YOUR_DOMAIN>"

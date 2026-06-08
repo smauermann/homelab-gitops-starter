@@ -1,0 +1,35 @@
+# The payoff: this ApplicationSet auto-creates one Application per subfolder of
+# kubernetes/infrastructure/. Add a folder (e.g. cert-manager/), commit, push —
+# you get a new Application for free. No per-app Application file to write.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: infrastructure
+  namespace: argocd
+spec:
+  generators:
+    - git:
+        repoURL: https://github.com/<YOUR_GH_USER>/<YOUR_REPO>   # <-- CHANGE ME
+        revision: main
+        directories:
+          - path: kubernetes/infrastructure/*
+  template:
+    metadata:
+      # The Application is named after the folder, e.g. "cilium".
+      name: "{{ path.basename }}"
+    spec:
+      project: infrastructure
+      source:
+        repoURL: https://github.com/<YOUR_GH_USER>/<YOUR_REPO>   # <-- CHANGE ME
+        targetRevision: main
+        path: "{{ path }}"
+      destination:
+        name: in-cluster
+        namespace: argocd
+      syncPolicy:
+        automated:
+          selfHeal: false
+          prune: true
+        syncOptions:
+          - ServerSideApply=true     # Cilium ships large CRDs; SSA avoids apply errors.
+          - ApplyOutOfSyncOnly=true

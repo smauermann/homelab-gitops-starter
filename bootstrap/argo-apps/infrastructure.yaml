@@ -1,0 +1,22 @@
+# Root Application for the infrastructure category. It syncs the
+# kubernetes/infrastructure folder, which contains that category's AppProject +
+# ApplicationSet — so the ApplicationSet (and everything it generates) becomes
+# self-managed by Git after this one apply.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: infrastructure
+  namespace: argocd
+spec:
+  project: meta-apps
+  source:
+    repoURL: https://github.com/<YOUR_GH_USER>/<YOUR_REPO>   # <-- CHANGE ME
+    targetRevision: main
+    path: kubernetes/infrastructure
+  destination:
+    namespace: argocd
+    name: in-cluster
+  syncPolicy:
+    automated:
+      selfHeal: false
+      prune: true

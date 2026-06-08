@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Namespace this app lives in. ArgoCD creates it (CreateNamespace=true).
+namespace: example-app
+
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - service.yaml
+  - httproute.yaml
+
+# Labels propagated to all resources. Only the app name goes into selectors;
+# managed-by is metadata only (selectors should be minimal and stable).
+labels:
+  - pairs:
+      app.kubernetes.io/name: example-app
+    includeSelectors: true
+  - pairs:
+      app.kubernetes.io/managed-by: argocd
+    includeSelectors: false

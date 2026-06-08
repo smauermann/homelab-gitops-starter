@@ -1,0 +1,18 @@
+# Example Talos worker PATCH. Merge into your generated worker.yaml.
+# Replace every <PLACEHOLDER>.
+machine:
+  install:
+    image: ghcr.io/siderolabs/installer:v1.9.0
+    diskSelector:
+      size: ">= 100GB"
+    wipe: false
+  network:
+    hostname: <WORKER_HOSTNAME>       # e.g. worker-1
+    interfaces:
+      - interface: eth0
+        dhcp: false
+        addresses:
+          - <WORKER_IP>/24            # e.g. 192.168.1.20/24
+        routes:
+          - network: 0.0.0.0/0
+            gateway: <GATEWAY_IP>     # e.g. 192.168.1.1

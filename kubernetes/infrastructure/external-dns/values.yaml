@@ -1,0 +1,22 @@
+provider:
+  name: cloudflare
+
+# Cloudflare API token, read from the cloudflare-api-token Secret you create
+# in this namespace (see docs/SETUP.md — Get a domain + Cloudflare).
+env:
+  - name: CF_API_TOKEN
+    valueFrom:
+      secretKeyRef:
+        name: cloudflare-api-token
+        key: token
+
+# Only manage records under your domain, and let external-dns delete records
+# whose source (Gateway/HTTPRoute) is gone.
+domainFilters:
+  - <YOUR_DOMAIN>          # <-- CHANGE ME (e.g. example.com)
+policy: sync
+
+# Create records from Gateway API resources (and classic Ingress, if you use it).
+sources:
+  - gateway-httproute
+  - ingress

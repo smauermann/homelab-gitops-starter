@@ -1,0 +1,9 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# This folder defines the infrastructure *category* itself: its project + the
+# ApplicationSet that generates an Application per leaf folder. The leaf folders
+# (cilium/, ...) are intentionally NOT listed here — the ApplicationSet owns them.
+resources:
+  - project.yaml
+  - application-set.yaml

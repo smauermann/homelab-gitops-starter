@@ -1,0 +1,33 @@
+# One Gateway with an HTTP and an HTTPS listener. Envoy Gateway provisions a
+# LoadBalancer Service for it automatically; Cilium LB-IPAM (see cilium/network.yaml)
+# assigns it an IP from your pool. Find it with:
+#   kubectl -n envoy-gateway-system get svc
+#
+# `allowedRoutes.from: All` lets apps in other namespaces (e.g. example-app) attach
+# their own HTTPRoutes to this Gateway.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: main
+spec:
+  gatewayClassName: envoy
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      hostname: "*.<YOUR_DOMAIN>"        # <-- CHANGE ME (e.g. *.example.com)
+      allowedRoutes:
+        namespaces:
+          from: All
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: "*.<YOUR_DOMAIN>"        # <-- CHANGE ME (e.g. *.example.com)
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: wildcard-tls

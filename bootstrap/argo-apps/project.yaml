@@ -1,0 +1,20 @@
+# The "meta" project — the only thing applied imperatively at bootstrap.
+# It scopes the two root Applications below; everything else flows from Git.
+#
+# Single-tenant homelab: we don't restrict source repos or destinations — that
+# allow-listing is overhead without much payoff here. (clusterResourceWhitelist
+# stays open; omitting it would *deny* cluster-scoped resources.)
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: meta-apps
+  namespace: argocd
+spec:
+  sourceRepos:
+    - "*"
+  destinations:
+    - namespace: "*"
+      server: "*"
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"
