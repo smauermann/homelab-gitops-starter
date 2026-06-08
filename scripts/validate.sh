@@ -44,7 +44,10 @@ while IFS= read -r ks; do
     continue
   fi
   if $have_kubeconform; then
-    if ! echo "$out" | kubeconform \
+    # Swap the <YOUR_DOMAIN> placeholder for a valid example domain so Gateway
+    # API hostname schemas (which reject '<', '>', uppercase) validate. Users
+    # replace the placeholder for real per docs/SETUP.md.
+    if ! echo "$out" | sed 's/<YOUR_DOMAIN>/example.com/g' | kubeconform \
         -strict -summary -ignore-missing-schemas \
         -schema-location default \
         -schema-location "$CRD_CATALOG" >/tmp/kcf.out 2>&1; then
